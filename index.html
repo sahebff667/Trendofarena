@@ -1845,25 +1845,54 @@ const OTP_URL="https://arenaotp.onrender.com/otp.php"; // ekhane notun service-e
 (function(){
  const mail=account;let useMail=false;
  const call=async b=>{const r=await fetch(OTP_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
-  const d=await r.json().catch(()=>null);if(!d)throw new Error("OTP server paoa jacche na");if(!r.ok)throw new Error(d.error||"Abar chesta korun");return d};
+  const d=await r.json().catch(()=>null);if(!d)throw new Error("Could not reach the OTP server");if(!r.ok)throw new Error(d.error||"Please try again");return d};
  account=function(){
   if(USER||useMail||!authOK()){mail();const m=app.querySelector(".ap-mail");
    if(m&&USER&&USER.email.endsWith("@phone.example.com"))m.textContent="+"+USER.email.split("@")[0];return}
   const f=(id,l,ph,mode,ac)=>`<div class="fld"><label class="lbl" for="${id}">${l}</label><div class="inw"><input id="${id}" inputmode="${mode}" autocomplete="${ac}" placeholder="${ph}" style="padding-left:14px"></div></div>`;
-  app.innerHTML=`<div class="acct"><div class="acard"><div class="eyb">${esc(C.logoText)}</div><h2>Log in</h2><p class="sub">WhatsApp number-e OTP jabe.</p><div id="a-b"></div>${f("o-p","WhatsApp number","10 digit number","tel","tel-national")}<div id="o-c" hidden>${f("o-k","OTP","Code likhun","numeric","one-time-code")}</div><button class="btn" id="o-go" style="width:100%">Send OTP</button><button id="o-re" hidden style="background:none;border:0;width:100%;padding:12px;cursor:pointer">Number bodlan / abar pathan</button><button id="o-em" style="background:none;border:0;width:100%;padding:12px;cursor:pointer;text-decoration:underline">Email diye login</button></div></div>`;
+  app.innerHTML=`<div class="acct"><div class="acard"><div class="eyb">${esc(C.logoText)}</div><h2>Log in</h2><p class="sub">We will send an OTP to your WhatsApp.</p><div id="a-b"></div>${f("o-p","WhatsApp number","10-digit number","tel","tel-national")}<div id="o-c" hidden>${f("o-k","OTP","Enter code","numeric","one-time-code")}</div><button class="btn" id="o-go" style="width:100%">Send OTP</button><button id="o-re" hidden style="background:none;border:0;width:100%;padding:12px;cursor:pointer">Change number / resend</button><button id="o-em" style="background:none;border:0;width:100%;padding:12px;cursor:pointer;text-decoration:underline">Log in with email</button></div></div>`;
   const go=$("o-go"),p=$("o-p");let phone="";
   $("o-em").onclick=()=>{useMail=true;account()};
   $("o-re").onclick=()=>account();
   go.onclick=async()=>{let n=p.value.replace(/\D/g,"");if(n.length==10)n="91"+n;
-   if(!phone&&n.length<11){banner("Sothik number din");return}
-   const code=$("o-k").value.trim();if(phone&&!code){banner("OTP likhun");return}
+   if(!phone&&n.length<11){banner("Enter a valid number");return}
+   const code=$("o-k").value.trim();if(phone&&!code){banner("Enter the OTP");return}
    go.disabled=true;banner("");
-   try{if(!phone){await call({action:"send",phone:n});phone=n;p.readOnly=true;$("o-c").hidden=false;$("o-re").hidden=false;go.textContent="Verify OTP";banner("OTP pathano hoyeche",true);$("o-k").focus()}
+   try{if(!phone){await call({action:"send",phone:n});phone=n;p.readOnly=true;$("o-c").hidden=false;$("o-re").hidden=false;go.textContent="Verify OTP";banner("OTP sent",true);$("o-k").focus()}
     else{const d=await call({action:"verify",phone,code});saveUser(d.user,"+"+phone);toast("Logged in");const h=nextHash||"/account";nextHash="";if(location.hash=="#"+h)route();else location.hash=h;return}}
    catch(e){banner(netMsg(e))}
    go.disabled=false}
  };
  if(location.hash.includes("account"))account();
+})();
+</script>
+<script>
+/* COD order-er age WhatsApp OTP */
+(function(){
+ const place=placeCod;let open=false;
+ const call=async b=>{const r=await fetch(OTP_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+  const d=await r.json().catch(()=>null);if(!d)throw new Error("Could not reach the OTP server");if(!r.ok)throw new Error(d.error||"Please try again");return d};
+ placeCod=function(){
+  if(open)return;
+  const own=USER&&USER.email.endsWith("@phone.example.com")?USER.email.split("@")[0]:"";
+  let ph=String(own||cust.p||"").replace(/\D/g,"").replace(/^0/,"");if(ph.length==10)ph="91"+ph;
+  if(ph.length<11)return toast("Enter a valid phone number");
+  open=true;
+  const w=document.createElement("div");
+  w.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px";
+  w.innerHTML=`<div role="dialog" aria-modal="true" style="background:#fff;color:#111;border-radius:16px;padding:20px;width:100%;max-width:340px;text-align:center"><b>Confirm your COD order</b><p id="co-m" style="font-size:13px;margin:10px 0">Sending OTP…</p><input id="co-k" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter OTP" style="width:100%;box-sizing:border-box;padding:12px;font-size:18px;text-align:center;border:1px solid #ccc;border-radius:10px;background:#fff;color:#111"><button id="co-ok" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;background:#111;color:#fff">Verify &amp; order</button><button id="co-re" style="background:none;border:0;padding:10px;color:#111;text-decoration:underline">Resend OTP</button><button id="co-no" style="background:none;border:0;padding:10px;color:#777">Cancel</button></div>`;
+  document.body.appendChild(w);
+  const q=s=>w.querySelector(s),msg=t=>q("#co-m").textContent=t;
+  const close=()=>{open=false;w.remove();removeEventListener("hashchange",close)};
+  addEventListener("hashchange",close);
+  const send=async()=>{msg("Sending OTP…");try{await call({action:"send",phone:ph});msg("OTP sent to +"+ph+" on WhatsApp")}catch(e){msg(netMsg(e))}};
+  q("#co-no").onclick=close;q("#co-re").onclick=send;
+  q("#co-ok").onclick=async()=>{const code=q("#co-k").value.trim(),b=q("#co-ok");if(!code)return msg("Enter the OTP");
+   b.disabled=true;
+   try{await call({action:"verify",phone:ph,code});if(!open)return;close();place()}
+   catch(e){b.disabled=false;msg(netMsg(e))}};
+  send();
+ };
 })();
 </script>
 </body>
