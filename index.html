@@ -1274,7 +1274,7 @@ function fieldErr(id,msg){const i=$(id);if(!i)return;clearErr(id);void i.offsetW
 function banner(msg,ok){const b=$("a-b");if(!b)return;b.innerHTML=msg?`<div class="abn${ok?" ok":""}">${ok?AI.okc:AI.warn}<span>${esc(msg)}</span></div>`:""}
 function clearAll(){["a-n","a-e","a-p"].forEach(clearErr);banner("")}
 function shakeCard(){const c=document.querySelector(".acard");if(!c)return;c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake")}
-const netMsg=err=>err instanceof TypeError?"No internet connection. Please check and try again.":(err&&err.message)||"Something went wrong. Please try again";
+const netMsg=err=>err&&err.name==="TimeoutError"?"The OTP server took too long. Please try again.":err instanceof TypeError?"No internet connection. Please check and try again.":(err&&err.message)||"Something went wrong. Please try again";
 async function doAuth(){
  const g=i=>$(i)?$(i).value.trim():"",up=amode=="up",e=g("a-e"),p=$("a-p").value,n=g("a-n");
  clearAll();let bad=0;const E=(id,m)=>{if(!bad)$(id).focus();bad++;fieldErr(id,m)};
@@ -1841,10 +1841,11 @@ body #app#app .card.mv .meta,body #app#app .card.mv .price s{font-weight:400!imp
 </style>
 <script>
 /* WhatsApp OTP login */
-const OTP_URL="https://arenaotp.onrender.com/otp.php"; // ekhane notun service-er link din
+const OTP_URL="https://arenaotp.onrender.com/otp.php";
+fetch(OTP_URL,{mode:"no-cors"}).catch(()=>{}); // wake the OTP service early; // ekhane notun service-er link din
 (function(){
  const mail=account;let useMail=false;
- const call=async b=>{const r=await fetch(OTP_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+ const call=async b=>{const r=await fetch(OTP_URL,{signal:AbortSignal.timeout(90000),method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
   const d=await r.json().catch(()=>null);if(!d)throw new Error("Could not reach the OTP server");if(!r.ok)throw new Error(d.error||"Please try again");return d};
  account=function(){
   if(USER||useMail||!authOK()){mail();const m=app.querySelector(".ap-mail");
@@ -1870,7 +1871,7 @@ const OTP_URL="https://arenaotp.onrender.com/otp.php"; // ekhane notun service-e
 /* COD order-er age WhatsApp OTP */
 (function(){
  const place=placeCod;let open=false;
- const call=async b=>{const r=await fetch(OTP_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+ const call=async b=>{const r=await fetch(OTP_URL,{signal:AbortSignal.timeout(90000),method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
   const d=await r.json().catch(()=>null);if(!d)throw new Error("Could not reach the OTP server");if(!r.ok)throw new Error(d.error||"Please try again");return d};
  placeCod=function(){
   if(open)return;
@@ -1879,8 +1880,8 @@ const OTP_URL="https://arenaotp.onrender.com/otp.php"; // ekhane notun service-e
   if(ph.length<11)return toast("Enter a valid phone number");
   open=true;
   const w=document.createElement("div");
-  w.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px";
-  w.innerHTML=`<div role="dialog" aria-modal="true" style="background:#fff;color:#111;border-radius:16px;padding:20px;width:100%;max-width:340px;text-align:center"><b>Confirm your COD order</b><p id="co-m" style="font-size:13px;margin:10px 0">Sending OTP…</p><input id="co-k" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter OTP" style="width:100%;box-sizing:border-box;padding:12px;font-size:18px;text-align:center;border:1px solid #ccc;border-radius:10px;background:#fff;color:#111"><button id="co-ok" style="width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;background:#111;color:#fff">Verify &amp; order</button><button id="co-re" style="background:none;border:0;padding:10px;color:#111;text-decoration:underline">Resend OTP</button><button id="co-no" style="background:none;border:0;padding:10px;color:#777">Cancel</button></div>`;
+  w.className="co-bg";
+  w.innerHTML=`<div class="co-box" role="dialog" aria-modal="true"><b>Confirm your COD order</b><p id="co-m">Sending OTP…</p><input id="co-k" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="Enter OTP"><button id="co-ok">Verify &amp; order</button><button id="co-re">Resend OTP</button><button id="co-no">Cancel</button></div>`;
   document.body.appendChild(w);
   const q=s=>w.querySelector(s),msg=t=>q("#co-m").textContent=t;
   const close=()=>{open=false;w.remove();removeEventListener("hashchange",close)};
@@ -1895,5 +1896,32 @@ const OTP_URL="https://arenaotp.onrender.com/otp.php"; // ekhane notun service-e
  };
 })();
 </script>
+<style>
+/* COD OTP glass popup */
+.co-bg{position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.28);display:flex;align-items:center;justify-content:center;padding:22px}
+body .co-box{width:100%;max-width:330px;text-align:center;color:#111;padding:26px 20px 14px;border-radius:28px;border:1px solid rgba(255,255,255,.7);background:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.45));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:0 18px 50px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.8)}
+.co-box b{font-size:16px}
+.co-box #co-m{font-size:12px;color:#333;margin:8px 0 16px}
+.co-box input{width:100%;box-sizing:border-box;padding:13px;font-size:18px;letter-spacing:4px;text-align:center;color:#111;border-radius:16px;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.55);outline:0}
+.co-box input:focus{border-color:#111}
+.co-box input::placeholder{letter-spacing:0;font-size:14px;color:#666}
+.co-box button{border:0;background:none;cursor:pointer}
+.co-box #co-ok{width:100%;margin-top:12px;padding:14px;border-radius:16px;background:rgba(17,17,17,.85);color:#fff}
+.co-box #co-ok:disabled{opacity:.5}
+.co-box #co-re,.co-box #co-no{padding:12px 10px 6px;font-size:12px;color:#222}
+.co-box #co-no{color:#666}
+</style>
+<style>
+/* dark glass popup: .55 barale aro dark */
+.co-bg{background:rgba(0,0,0,.4)!important}
+body .co-box{color:#fff;background:linear-gradient(145deg,rgba(30,30,34,.62),rgba(10,10,12,.55));border-color:rgba(255,255,255,.18);box-shadow:0 18px 50px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.14)}
+.co-box #co-m{color:#ddd}
+.co-box input{color:#fff;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22)}
+.co-box input:focus{border-color:#fff}
+.co-box input::placeholder{color:#bbb}
+.co-box #co-ok{background:rgba(255,255,255,.92);color:#111}
+.co-box #co-re{color:#fff}
+.co-box #co-no{color:#aaa}
+</style>
 </body>
 </html>
