@@ -7,6 +7,11 @@ define('SECRET', getenv('OTP_SECRET') ?: '');
 
 header('Content-Type: application/json');
 header('Cache-Control: no-store');
+// shudhu apnar main site theke call kora jabe
+header('Access-Control-Allow-Origin: '.rtrim(getenv('ALLOW_ORIGIN')?:'', '/'));
+header('Access-Control-Allow-Headers: Content-Type');
+header('Access-Control-Allow-Methods: POST');
+if($_SERVER['REQUEST_METHOD']==='OPTIONS'){http_response_code(204);exit;}
 function out($a,$c=200){http_response_code($c);echo json_encode($a);exit;}
 function post($url,$body,$head=[]){
   $h=curl_init($url);

@@ -1841,9 +1841,10 @@ body #app#app .card.mv .meta,body #app#app .card.mv .price s{font-weight:400!imp
 </style>
 <script>
 /* WhatsApp OTP login */
+const OTP_URL="https://APNAR-OTP-SERVICE.onrender.com/otp.php"; // ekhane notun service-er link din
 (function(){
  const mail=account;let useMail=false;
- const call=async b=>{const r=await fetch("otp.php",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
+ const call=async b=>{const r=await fetch(OTP_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});
   const d=await r.json().catch(()=>null);if(!d)throw new Error("OTP server paoa jacche na");if(!r.ok)throw new Error(d.error||"Abar chesta korun");return d};
  account=function(){
   if(USER||useMail||!authOK()){mail();const m=app.querySelector(".ap-mail");
