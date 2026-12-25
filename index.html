@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="google-site-verification" content="ncwSzTUQexBM1SNzV56zVn2XQ7nElw-WO3PKRMNQS6A" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Arena of Trend</title>
+<title>Arena of Trend | Beauty, Perfume, Clothes &amp; Chains</title>
+<meta name="description" content="Shop beauty products, perfumes, clothes and chains online at Arena of Trend, including brands like Dot &amp; Key and Bella Vita.">
+<meta property="og:title" content="Arena of Trend | Beauty, Perfume, Clothes &amp; Chains">
+<meta property="og:description" content="Shop beauty products, perfumes, clothes and chains online at Arena of Trend, including brands like Dot &amp; Key and Bella Vita.">
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon.png">
 <link rel="apple-touch-icon" href="/favicon.png">
 <meta property="og:site_name" content="Arena of Trend">
@@ -1067,6 +1070,28 @@ body.boot::after{content:"";position:fixed;left:50%;top:50%;width:34px;height:34
  new MutationObserver(q).observe(document.documentElement,{childList:true,subtree:true});q();
 })();
 </script>
+<style>
+.ft{display:grid;grid-template-columns:42% 1fr;max-width:290px;margin:28px auto 80px;border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;text-align:left}
+.ft-d{display:flex;flex-wrap:wrap;align-content:space-between;align-items:baseline;gap:0 8px;padding:8px 10px;min-width:0}
+.ft .ft-d h2{width:100%;margin:0;text-align:right;font-size:13px;font-style:italic;opacity:.6}
+.ft .ft-d h3{width:100%;margin:0;text-align:right;font-size:11px;font-weight:500;line-height:1.3;opacity:.85;position:relative;top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ft-d b{margin-left:auto;font-size:14px;font-weight:600}
+.ft-d s{font-size:9.5px;opacity:.45}
+.ft-i{position:relative;min-height:88px}
+.ft-i>*{position:absolute;inset:0;width:100%;height:100%}
+/* smaller product cards */
+body #app .hs .card{flex:0 0 min(36vw,150px)!important}
+body #app .hs.r23 .card{padding:8px!important}
+/* compact product card details */
+body .card .info{padding:7px 10px 8px!important;gap:1px!important;min-height:0!important}
+body .card .info .meta{font-size:9px!important;line-height:1.2!important;margin:0!important;opacity:.6}
+body .card .info h3{font-size:11.5px!important;line-height:1.3!important;margin:0!important;min-height:0!important}
+body .card .info .row{margin:2px 0 0!important;padding:0!important;min-height:0!important}
+body .card .info .price b{font-size:12px!important}
+body .card .info .price s{font-size:9.5px!important}
+body .card .info .acts button{width:24px!important;height:24px!important;min-height:0!important;padding:3px!important}
+body .card .info .acts svg{width:16px!important;height:16px!important}
+</style>
 </head>
 <body>
 <div class="bar" id="bar"></div>
@@ -1178,7 +1203,7 @@ function theme(){
  const fam=[...new Set(FKEYS.map(k=>C[k]).filter(okF))].map(f=>"family="+f.replace(/ /g,"+")+":wght@"+(LW[f]||"300;400;500;600;700")).join("&");
  let l=$("gf");if(!l){l=document.createElement("link");l.id="gf";l.rel="stylesheet";document.head.appendChild(l)}
  const h="https://fonts.googleapis.com/css2?"+fam+"&display=swap";if(l.href!=h)l.href=h;
- $("tx").textContent=txCss();$("cx").textContent=C.css||"";document.title=C.storeName;
+ $("tx").textContent=txCss();$("cx").textContent=C.css||"";document.title="Arena of Trend | Beauty, Perfume, Clothes & Chains";
  const b=$("bar");const cl=storeClosed();b.style.display=(C.showBar||cl)?"block":"none";b.textContent=cl?C.closedMsg:C.barTxt;b.style.background=cl?"#9b1c1c":"";
  const lg=C.logoImg?`<img src="${esc(C.logoImg)}" alt="${esc(C.logoText)}" style="height:${C.logoImgH}px;display:block">`:esc(C.logoText);
  const ls=`font-size:${C.logoSize}px;letter-spacing:${C.logoSpacing}em`;
@@ -1203,7 +1228,9 @@ const SEC={
   if(lay=="center")return `<div class="hero ov${cls}"${dat} style="${sty}min-height:min(${C.heroH}px,86vh)">${sls.map((x,i)=>x.img?(sl?`<div class="hbg${on(i)}"${at(i)}><div class="hbi" style="background-image:url(${esc(bu(x.img))})"></div></div>`:`<div class="hbg" style="background-image:url(${esc(bu(x.img))})"></div>`):`<div class="hart${on(i)}"${at(i)}>${ART}</div>`).join("")}<div class="ovl"></div>${tx}${dots}${arr}</div>`;
   return `<div class="hero ${esc(lay)}${cls}"${dat} style="${sty}min-height:${C.heroH}px">${tx}<div class="art">${sls.map((x,i)=>x.img?`<img${sl?` class="${i==0?"on":""}"`:""}${at(i)} src="${esc(bu(x.img))}" alt="">`:`<div class="aw${on(i)}"${at(i)}>${ART}</div>`).join("")}</div>${dots}${arr}</div>`},
  shop:()=>{const cats=["All",...new Set(P.map(x=>x.c))],l=P.filter(x=>cat=="All"||x.c==cat);
-  return `<section id="shop"><h2>${esc(C.shopTitle)}</h2><p class="sub">${esc(C.shopSub)}</p><div id="gl">${hgrid(l)}</div></section>`},
+  const f=P.find(x=>/necklace/i.test(x.c))||P[0];
+  const head=f?`<div class="ft" data-go="${esc(f.id)}"><div class="ft-i">${vis(f,1)}</div><div class="ft-d"><h2>Best seller</h2><h3>${esc(String(f.n).trim().split(/\s+/).slice(0,2).join(" "))}</h3><b>${inr(f.p)}</b>${f.o>f.p?`<s>${inr(f.o)}</s>`:""}</div></div>`:`<h2>${esc(C.shopTitle)}</h2><p class="sub">${esc(C.shopSub)}</p>`;
+  return `<section id="shop">${head}<div id="gl">${hgrid(l)}</div></section>`},
  offers:()=>`<div class="band"><section><h2>${esc(C.offTitle)}</h2><p class="sub">${esc(C.offSub)}</p><div class="offers">${[1,2,3].map(i=>`<div class="of"><h3>${esc(C["o"+i+"t"])}</h3><p>${esc(C["o"+i+"d"])}</p><span class="code" data-code="${esc(C["o"+i+"c"])}">${esc(C["o"+i+"c"])}</span></div>`).join("")}</div></section></div>`,
  feat:()=>`<section><div class="feat">${[1,2,3].map(i=>`<div><h3>${esc(C["f"+i+"t"])}</h3><p>${esc(C["f"+i+"d"])}</p></div>`).join("")}</div></section>`};
 const VW={small:"240px",medium:"380px",large:"620px",full:"100%"},VAR=["16/9","9/16","1/1","4/5"],VSL=["top","top_after","hero","hero_after","shop","shop_after","offers","offers_after","feat","feat_after"];
@@ -1922,6 +1949,21 @@ body .co-box{color:#fff;background:linear-gradient(145deg,rgba(30,30,34,.62),rgb
 .co-box #co-ok{background:rgba(255,255,255,.92);color:#111}
 .co-box #co-re{color:#fff}
 .co-box #co-no{color:#aaa}
+</style>
+<style>
+/* header: Menu theke logo porjonto dark glass bar */
+html body #hd::before,html.ont body #hd::before{content:""!important;display:block!important;opacity:1!important;visibility:visible!important;position:fixed;left:8px;right:8px;top:calc(5px + env(safe-area-inset-top,0px));height:36px;border-radius:999px;pointer-events:none;background:rgba(12,12,14,.68)!important;border:1px solid rgba(255,255,255,.28)!important;-webkit-backdrop-filter:blur(16px) saturate(160%)!important;backdrop-filter:blur(16px) saturate(160%)!important;box-shadow:0 6px 18px rgba(0,0,0,.25)!important}
+html body #hd #menu,html.ont body #hd #menu{background:transparent!important;color:#fff!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html body #hd #menu svg{color:#fff!important;stroke:#fff}
+html body #hd #menu::after{color:#fff!important}
+html body #hd a.logo::before,html.ont body #hd a.logo::before{color:#bbb!important}
+html body #hd a.logo::after,html.ont body #hd a.logo::after{color:#fff!important}
+html body #hd a.logo,html.ont body #hd a.logo{right:26px!important}
+</style>
+<style>
+/* nicher menu bar: upor-er moto dark glass */
+html body #hd .hr,html.ont body #hd .hr,html.onb body #hd .hr{background:rgba(12,12,14,.68)!important;border:1px solid rgba(255,255,255,.28)!important;border-radius:999px!important;-webkit-backdrop-filter:blur(16px) saturate(160%)!important;backdrop-filter:blur(16px) saturate(160%)!important;box-shadow:0 6px 18px rgba(0,0,0,.25)!important}
+html body #hd .hr .ib,html body #hd .hr .ib svg{color:#fff!important;stroke:#fff!important}
 </style>
 </body>
 </html>
